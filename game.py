@@ -19,12 +19,12 @@ def target_num():
 def six_nums():
     nums = s_num+l_num
     return random.sample(nums,6)
-def num_difference(target,guess):
+def num_difference(target,guess): #The diffrence from the user's answer to the target number
     return abs(target-guess)
 def calculate_num_score(target,guess):
     dif=num_difference(target,guess)
     return max(0,100-dif//10)
-def split_expression(exp_input):
+def split_expression(exp_input): #Split the user's input, in order to calculate the answer correctly
     parts = []
     digits = ""
     for char in exp_input + " ":
@@ -39,16 +39,14 @@ def split_expression(exp_input):
             elif char != " ":
                 raise ValueError("This character is not allowed: " + char)
     return parts
-def check_numbers_used(parts, numbers):
-    """Check that only the given numbers are used, each at most once."""
+def check_numbers_used(parts, numbers): #Check that only the given numbers are used, each at most once.
     available = numbers.copy()
     for part in parts:
         if isinstance(part, int):
             if part not in available:
                 raise ValueError(str(part) + " is not available")
             available.remove(part)
-def calculate(a, operator, b):
-    """Return the result of one operation, if the game rules allow it."""
+def calculate(a, operator, b): #Return the result of one operation, if the game rules allow it.
     if operator == "+":
         result = a + b
     elif operator == "-":
@@ -69,8 +67,7 @@ def read_value(parts):
     part = parts.pop(0)
     if isinstance(part, int):
         return part
-    if part == "(":
-        # The inside of the brackets is a smaller expression.
+    if part == "(": #Check if there's a open bracket and a close bracket
         result = read_plus_minus(parts)
         if len(parts) == 0 or parts.pop(0) != ")":
             raise ValueError("A closing bracket is missing")
@@ -78,26 +75,23 @@ def read_value(parts):
     raise ValueError("A number is missing before " + part)
 
 def read_times_divide(parts):
-    """Calculate the * and / operations from left to right."""
     result = read_value(parts)
     while len(parts) > 0 and (parts[0] == "*" or parts[0] == "/"):
         operator = parts.pop(0)
         result = calculate(result, operator, read_value(parts))
     return result
 def read_plus_minus(parts):
-    """Calculate the + and - operations, after any * and /."""
     result = read_times_divide(parts)
     while len(parts) > 0 and (parts[0] == "+" or parts[0] == "-"):
         operator = parts.pop(0)
         result = calculate(result, operator, read_times_divide(parts))
     return result
 
-def guess_numbers_round(exp_input, numbers):
+def guess_numbers_round(exp_input, numbers): #Process the result of calculation from the input expression
     try:
         parts = split_expression(exp_input)
         check_numbers_used(parts, numbers)
         guess = read_plus_minus(parts)
-        # Anything left over means the expression is badly written.
         if len(parts) > 0:
             raise ValueError("The expression is not written correctly")
         return guess
@@ -134,12 +128,12 @@ def draw_letters():
         else:
             print("Invalid choice. Please type "v" or "c".")
     return letters
-def letter_counts(letters):
+def letter_counts(letters): #Put the ten letters in t oa dictionary
     counts = {}
     for letter in letters:
         counts[letter] = counts.get(letter,0) + 1
     return counts
-def can_build(w,counts):
+def can_build(w,counts): #Check if the user's input can spell from the ten letters
     user_counts = {}
     for letter in w.lower():
         user_counts[letter] = user_counts.get(letter,0)+1
@@ -147,7 +141,7 @@ def can_build(w,counts):
         if counts.get(letter,0) < n:
             return False
     return True
-def longest_buildable_word(counts,word_set):
+def longest_buildable_word(counts,word_set): #Find the logest word that can be built from words.txt
     best = ""
     for word in word_set:
         if len(word) > len(best) and can_build(w,counts):
